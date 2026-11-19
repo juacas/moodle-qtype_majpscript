@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'qtype_majpscript';
 $plugin->version   = 2026102700;
 $plugin->requires  = 2024100700;        // 4.5 but effective Moodle minimum comes from numericaljps.
-$plugin->maturity  = MATURITY_STABLE;    // Initial alpha release.
+$plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '0.1.0';
 $plugin->dependencies = [
     'qtype_multianswer' => 2022041900, // Requires the standard multianswer question type.

@@ -32,6 +32,88 @@ require_once($CFG->dirroot . '/question/type/majpscript/questiontype.php');
  */
 #[\PHPUnit\Framework\Attributes\CoversNothing]
 final class questiontype_test extends \advanced_testcase {
+    /**
+     * MAJPScript's shared renderer must give text subquestions a plain vector
+     * answer while retaining the formatted table in visible question text.
+     */
+    public function test_text_subquestion_vector_answer_uses_plain_text(): void {
+        $subquestion = (object)[
+            'questiontext' => 'Vector [vector]',
+            'generalfeedback' => '',
+            'answers' => [(object)['answer' => '[vector]', 'feedback' => '']],
+            'hints' => [],
+        ];
+        $snapshot = jps_context_service::empty_attempt_snapshot(['vector' => [1, 3, 1]]);
+
+        jps_context_service::render_snapshot_question($subquestion, $snapshot);
+
+        $this->assertStringContainsString('<table', $subquestion->questiontext);
+        $this->assertSame('[1,3,1]', $subquestion->answers[0]->answer);
+    }
+
+    /**
+     * Editing a Cloze question gives every wrapped question the parent's version.
+     * A reused wrapped bank entry may already contain that version after an older
+     * import or restore. The save must create a new bank entry in that case.
+     */
+    public function test_edit_avoids_duplicate_wrapped_question_version(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $category = $generator->create_question_category();
+        $form = (object)[
+            'category' => $category->id . ',' . $category->contextid,
+            'name' => 'Versioned Cloze',
+            'questiontext' => [
+                'text' => 'Value {1:SHORTANSWER:=alpha}',
+                'format' => FORMAT_HTML,
+                'itemid' => 0,
+            ],
+            'defaultmark' => 1,
+            'jpscontextid' => 0,
+        ];
+        $qtype = \question_bank::get_qtype('majpscript');
+        $first = $qtype->save_question((object)['qtype' => 'majpscript'], clone $form);
+        $firstchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $first->id], MUST_EXIST);
+        $firstbank = (int)$DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $firstchild],
+            MUST_EXIST
+        );
+
+        // Ordinary edits keep the wrapped bank entry and create the next version.
+        $second = $qtype->save_question($first, clone $form);
+        $secondchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $second->id], MUST_EXIST);
+        $this->assertSame($firstbank, (int)$DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $secondchild],
+            MUST_EXIST
+        ));
+
+        // Simulate a historical wrapped version ahead of its parent. Version 3
+        // already exists in the child bank when the parent is edited to version 3.
+        $DB->set_field('question_versions', 'version', 3, ['questionid' => $secondchild]);
+        $third = $qtype->save_question($second, clone $form);
+        $thirdchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $third->id], MUST_EXIST);
+        $thirdbank = (int)$DB->get_field(
+            'question_versions',
+            'questionbankentryid',
+            ['questionid' => $thirdchild],
+            MUST_EXIST
+        );
+        $this->assertNotSame($firstbank, $thirdbank);
+        $this->assertSame(3, (int)$DB->get_field(
+            'question_versions',
+            'version',
+            ['questionid' => $thirdchild],
+            MUST_EXIST
+        ));
+    }
+
     public function test_shuffled_choice_is_saved_and_restored_from_cloze_source(): void {
         global $DB;
 
