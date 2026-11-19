@@ -1,0 +1,36 @@
+# Node / frontend dependencies
+charteditor/node_modules/
+nodemodules/
+# Test coverage and caches
+website/__pycache__/
+charteditor/coverage/
+charteditor/.cache/
+charteditor/.jest-cache/
+charteditor/.webpack-cache/
+charteditor/.eslintcache
+
+# Temporary build output
+charteditor/dist/
+charteditor/build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# Keep package-lock.json tracked for reproducible chart editor builds.
+# Keep javascript/plotly-chart-editor.bundle.js tracked when generated,
+# because Moodle must be able to use the built editor without npm at runtime.

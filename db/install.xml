@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="question/type/majpscript/db" VERSION="2026102700" COMMENT="majpscript install XML">
+    <TABLES>
+        <TABLE NAME="question_majpscript" COMMENT="Options for majpscript">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="question" TYPE="int" LENGTH="10" NOTNULL="true"/>
+                <FIELD NAME="sequence" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="jpscontextid" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" COMMENT="FK to qtype_jps_context.id"/>
+                <FIELD NAME="allowanswerexpressions" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Allow expressions prefixed with = in numerical and short-text responses"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="question_unique" TYPE="unique" FIELDS="question"/>
+                <KEY NAME="question" TYPE="foreign" FIELDS="question" REFTABLE="question" REFFIELDS="id"/>
+                <KEY NAME="jpscontextid" TYPE="foreign" FIELDS="jpscontextid" REFTABLE="qtype_numericaljps_context" REFFIELDS="id"/>
+            </KEYS>
+        </TABLE>
+    </TABLES>
+</XMLDB>
