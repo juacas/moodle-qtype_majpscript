@@ -21,23 +21,22 @@ The [former plugin contribution checklist](https://moodledev.io/general/communit
 | PHP syntax and Moodle coding style | **Pass, local** | Moodle Plugin CI 4.5.11: `phplint` checked 18 files; `phpcs --max-warnings 0` checked 18 files with no violations. |
 | Plugin and upgrade validation | **Pass, local** | Moodle Plugin CI `validate` found the required component files and Behat tags; `savepoints` confirmed upgrade version ordering. `mustache` found no relevant templates. |
 | JavaScript, CSS and Gherkin | **Pass for this plugin** | Moodle Plugin CI Grunt `amd` and `stylelint` tasks pass. The plugin's Behat feature passes direct Gherkin lint. A full-site `gherkinlint` task fails on unrelated installed plugins, so the unfiltered Grunt command is **not a clean site-wide result**. |
-| PHPUnit | **Pass, local** | Moodle Plugin CI: **104 tests, 443 assertions**, on Moodle 5.3, PHP 8.3.36 and MariaDB. Includes question versioning, answer rendering, backup/restore, XML export, and attempt rendering regressions. |
+| PHPUnit | **Pass, local** | Local PHPUnit: **92 tests, 414 assertions**, on Moodle 5.3, PHP 8.3.36 and MariaDB. Includes question versioning, answer rendering, backup/restore, XML export, attempt rendering and privacy regressions. |
 | Browser tests | **Pass, local** | Moodle Plugin CI Behat: **4 scenarios, 84 steps** for the TinyMCE Cloze integration with the site's `default` Chrome profile. This does not replace the broader manual guide. |
 | PHPDoc checker | **Unverified** | `moodle-plugin-ci phpdoc --max-warnings 0` reports `Invalid component specified in renderer request: local_moodlecheck`. Its zero exit status is not a valid pass. Re-run in an isolated CI installation with the checker properly registered. |
-| Privacy | **Review needed** | `question_majpscript` has no direct user ID field and the plugin declares a Privacy API `null_provider`; generated attempt data is handled through Moodle's question engine and Numerical JPScript. However, `tests/privacy/provider_test.php` is a Numerical JPScript provider test copied into this plugin and does not directly verify MAJPScript's privacy declaration. |
+| Privacy | **Pass, local** | MAJPScript's provider inherits the shared context lifecycle from Numerical JPScript: owner discovery, context and execution-log export, and approved erasure. Numerical question preferences remain exclusive to Numerical JPScript. MAJPScript privacy tests cover metadata, export, erasure of linked question references, and isolation between owners. |
 | Compatibility and deployment | **Open** | `.github/workflows/moodle-ci.yml` defines Moodle 4.5/MariaDB and Moodle 5.3/PostgreSQL jobs, but neither job has been observed passing. Its Numerical JPScript checkout uses the moving `dev` branch; pin an appropriate release or commit for reproducible results. |
 | User-facing validation | **Open** | The scenarios in [MANUAL_TESTS.md](MANUAL_TESTS.md), including clean ZIP install, upgrade from an existing version, teacher/student permissions, accessibility, language switching, and quiz attempts, require a recorded manual run. |
 | Marketplace listing | **Open** | Marketplace description, installation instructions, screenshots, supported-version declarations, and submission review are outside the repository and have not been verified. |
 
 ## Release decision and next actions
 
-**Do not describe this build as Moodle HQ approved or fully conformant.** It is suitable for a release candidate once the working tree is committed and the CI workflow is run. To move to a submission-ready claim:
+**Do not describe this build as Moodle HQ approved or fully conformant.** The reviewed snapshot is committed and is suitable for release-candidate validation; the proposed GitHub CI matrix has not yet been observed passing. To move to a submission-ready claim:
 
 1. Run the GitHub CI matrix against a pinned Numerical JPScript revision and retain both job logs, including PHPDoc, PHPUnit, and Behat.
 2. Install the generated release ZIP on a clean supported Moodle site, with Numerical JPScript installed first; repeat on both database engines or retain the CI installation logs as equivalent evidence.
 3. Complete [MANUAL_TESTS.md](MANUAL_TESTS.md), recording pass/fail evidence for upgrade, question authoring, attempts, plots, permissions, accessibility, and localization.
-4. Replace or move the copied Numerical JPScript privacy test and add a focused assertion for MAJPScript's own Privacy API declaration.
-5. Review the final Marketplace listing and current submission guidelines with an authenticated provider account, then submit the ZIP for Moodle's automated and human review.
+4. Review the final Marketplace listing and current submission guidelines with an authenticated provider account, then submit the ZIP for Moodle's automated and human review.
 
 ## Source of criteria
 
