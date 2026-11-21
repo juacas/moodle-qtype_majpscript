@@ -51,6 +51,7 @@ jobs:
           repository: juacas/moodle-qtype_numericaljps
           ref: dev
           path: extra-plugins/question/type/numericaljps
+          token: ${{ secrets.NUMERICALJPS_READ_TOKEN }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
