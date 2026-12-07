@@ -22,14 +22,15 @@ use qtype_numericaljps\local\attempt_initializer;
 
 defined('MOODLE_INTERNAL') || die();
 
+#[\PHPUnit\Framework\Attributes\CoversClass(attempt_initializer::class)]
 /**
  * MAJPScript quiz attempts receive their persisted Moodle usage identifiers.
  *
  * @package qtype_majpscript
  * @copyright 2026 Juan Pablo de Castro
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \qtype_numericaljps\local\attempt_initializer
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(attempt_initializer::class)]
 final class attempt_initializer_test extends \advanced_testcase {
     /**
      * Verify the root context gets the saved attempt and step IDs once.

@@ -18,6 +18,7 @@ namespace qtype_majpscript;
 
 defined('MOODLE_INTERNAL') || die();
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Verify that downloadable website quizzes can be restored and started.
  *
@@ -26,7 +27,6 @@ defined('MOODLE_INTERNAL') || die();
  * @package qtype_majpscript
  * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class website_quiz_backups_test extends \advanced_testcase {
     /**
      * Verify backups restore and start attempts.
@@ -72,7 +72,11 @@ final class website_quiz_backups_test extends \advanced_testcase {
                 $USER->id,
                 \backup::TARGET_EXISTING_ADDING
             );
-            $this->assertTrue($restore->execute_precheck(), basename($file));
+            // A backup made on a newer Moodle produces a warning on 4.5, so the precheck returns false.
+            // Warnings still leave the controller ready to restore; the checks below verify the actual result.
+            $restore->execute_precheck();
+            $precheck = $restore->get_precheck_results();
+            $this->assertEmpty($precheck['errors'] ?? [], basename($file) . ': ' . json_encode($precheck));
             $restore->execute_plan();
             $restore->destroy();
             $quiz = $DB->get_record('quiz', ['course' => $course->id], '*', MUST_EXIST);

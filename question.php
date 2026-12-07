@@ -17,11 +17,11 @@
 /**
  * Multiple choice question definition classes.
  *
- * @package    qtype
- * @subpackage multichoice_jpscript
+ * @package    qtype_majpscript
  * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use qtype_majpscript\question_attempt_step_with_vars_subquestion_adapter;
 use qtype_numericaljps\local\attempt_render_snapshot;
 use qtype_numericaljps\local\jps_context_service;
@@ -54,9 +54,11 @@ class qtype_majpscript_question extends qtype_multianswer_question {
     public $allowanswerexpressions = false;
 
     /**
-     * Evaluate an explicitly prefixed scalar expression for a short-text child.
-     *
      * Normalize an explicitly prefixed expression in a short-text answer.
+     *
+     * @param string|null $answer Student answer.
+     * @param bool $throw Whether to rethrow expression errors.
+     * @return string|null Normalized answer, or null when evaluation fails.
      */
     public function normalize_shorttext_answer(?string $answer, bool $throw = false): ?string {
         if (!$this->allowanswerexpressions || $answer === null || !str_starts_with(ltrim($answer), '=')) {
@@ -75,6 +77,10 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Evaluate enabled short-text expressions across a Cloze response.
+     *
+     * @param array $response Raw response fields.
+     * @param bool $throw Whether to rethrow expression errors.
+     * @return array Response with supported expressions normalized.
      */
     private function normalize_expression_responses(array $response, bool $throw = false): array {
         foreach ($this->subquestions as $i => $subq) {
@@ -91,6 +97,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Check completeness after normalizing supported answer expressions.
+     *
+     * @param array $response Raw response fields.
+     * @return bool Whether all required fields contain valid answers.
      */
     public function is_complete_response(array $response) {
         try {
@@ -102,6 +111,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Return a validation error for an invalid answer expression or Cloze response.
+     *
+     * @param array $response Raw response fields.
+     * @return string Validation message, or an empty string for a valid response.
      */
     public function get_validation_error(array $response) {
         try {
@@ -114,6 +126,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Count correct Cloze parts after expression normalization.
+     *
+     * @param array $response Raw response fields.
+     * @return array Correct part count and total part count.
      */
     public function get_num_parts_right(array $response) {
         return parent::get_num_parts_right($this->normalize_expression_responses($response));
@@ -121,6 +136,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Clear incorrect answers while preserving accepted expression text.
+     *
+     * @param array $response Raw response fields.
+     * @return array Response with incorrect answers cleared.
      */
     public function clear_wrong_from_response(array $response) {
         $normalized = $this->normalize_expression_responses($response);
@@ -136,6 +154,10 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Compute final grades after normalizing expressions in each response.
+     *
+     * @param array $responses Responses from successive tries.
+     * @param int $totaltries Total number of tries.
+     * @return float Final grade fraction.
      */
     public function compute_final_grade($responses, $totaltries) {
         $normalized = array_map(fn(array $response): array =>
@@ -145,6 +167,10 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Create the attempt-step adapter for one embedded answer.
+     *
+     * @param question_attempt_step|null $step Parent attempt step.
+     * @param int $i Embedded question index.
+     * @return question_attempt_step_with_vars_subquestion_adapter Adapted step.
      */
     protected function get_substep($step, $i) {
         return new question_attempt_step_with_vars_subquestion_adapter($step, 'sub' . $i . '_');
@@ -152,6 +178,10 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Run the shared context and initialize all embedded Cloze answers.
+     *
+     * @param question_attempt_step $step Current attempt step.
+     * @param int $variant Question variant.
+     * @return void
      */
     public function start_attempt(question_attempt_step $step, $variant) {
         // 1) Compute variables for this attempt, once.
@@ -190,6 +220,10 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Merge saved context and subquestion state when upgrading an attempt.
+     *
+     * @param question_attempt_step $oldstep Previous attempt step.
+     * @param question_definition $oldquestion Previous question definition.
+     * @return array State fields for the new question version.
      */
     public function update_attempt_state_data_for_new_version(
         question_attempt_step $oldstep,
@@ -220,11 +254,15 @@ class qtype_majpscript_question extends qtype_multianswer_question {
             );
         }
 
-        return $result;
+        return jps_context_service::refresh_attempt_state_for_regrade($this, $oldstep, $result);
     }
 
     /**
      * Refresh saved context state for regrading.
+     *
+     * @param array $data Existing attempt state.
+     * @param question_attempt_step $oldstep Previous attempt step.
+     * @return array Refreshed attempt state.
      */
     public function update_attempt_state_data_for_regrade(
         array $data,
@@ -236,6 +274,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Restore the shared render snapshot and embedded answer state.
+     *
+     * @param question_attempt_step $step Saved attempt step.
+     * @return void
      */
     public function apply_attempt_state(question_attempt_step $step) {
         // Restore variables from step for consistent rendering.
@@ -259,6 +300,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
 
     /**
      * Grade each Cloze answer using the normalized response values.
+     *
+     * @param array $response Raw response fields.
+     * @return array Grade fraction and question state.
      */
     public function grade_response(array $response) {
         $response = $this->normalize_expression_responses($response);
@@ -317,8 +361,9 @@ class qtype_majpscript_question extends qtype_multianswer_question {
     /**
      * Render text fragments using the opaque numericaljps attempt snapshot.
      *
-     * @param array $fragments
-     * @return array
+     * @param array $fragments Text fragments to render.
+     * @param attempt_render_snapshot $snapshot Saved context snapshot.
+     * @return array Rendered fragments.
      */
     protected function render_fragments(array $fragments, attempt_render_snapshot $snapshot): array {
         if (empty($fragments)) {

@@ -23,14 +23,15 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/question/type/majpscript/questiontype.php');
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Tests for saving and parsing MAJPScript Cloze questions.
  *
  * @package qtype_majpscript
  * @copyright 2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class questiontype_test extends \advanced_testcase {
     /**
      * MAJPScript's shared renderer must give text subquestions a plain vector
@@ -255,6 +256,7 @@ final class questiontype_test extends \advanced_testcase {
     /** Verify supported Cloze types match Moodle's standard parser.
      *
      * @param string $type Cloze type or alias.
+     * @dataProvider standard_types_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('standard_types_provider')]
     public function test_standard_types_match_multianswer(string $type): void {

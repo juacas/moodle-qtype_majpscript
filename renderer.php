@@ -21,6 +21,7 @@
  * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use qtype_numericaljps\local\jps_context_service;
 
 defined('MOODLE_INTERNAL') || die();

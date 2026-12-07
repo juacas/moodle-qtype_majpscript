@@ -21,6 +21,7 @@
  * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 // Moodle upgrade scripts retain the platform's direct-access guard.
 // phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalNotNeeded -- Required by Moodle's standard upgrade-file convention.
 defined('MOODLE_INTERNAL') || die();

@@ -604,12 +604,12 @@ class qtype_majpscript_edit_form extends qtype_multianswer_edit_form {
     public function qtype() {
         return 'majpscript';
     }
-     /**
-      * Perform an preprocessing needed on the data passed to {@link set_data()}
-      * before it is used to initialise the form.
-      * @param object $question the data being passed to the form.
-      * @return object $question the modified data.
-      */
+    /**
+     * Perform preprocessing needed on the data passed to set_data().
+     * before it is used to initialise the form.
+     * @param object $question the data being passed to the form.
+     * @return object $question the modified data.
+     */
     protected function data_preprocessing($question) {
         return $question;
     }

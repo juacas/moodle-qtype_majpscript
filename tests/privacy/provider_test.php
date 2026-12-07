@@ -21,6 +21,7 @@
  * @copyright  2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace qtype_majpscript\privacy;
 
 use core_privacy\local\metadata\collection;
@@ -34,14 +35,15 @@ use qtype_numericaljps\jpscontextmanager;
 
 defined('MOODLE_INTERNAL') || die();
 
+#[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
 /**
  * Verify MAJPScript delegates context data without numerical preferences.
  *
  * @package    qtype_majpscript
  * @copyright  2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \qtype_majpscript\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * Declare shared tables, but no Numerical JPScript preferences.

@@ -19,7 +19,7 @@ namespace qtype_majpscript;
 use advanced_testcase;
 use backup;
 use backup_controller;
-use context_module;
+use context_course;
 use question_bank;
 use qtype_numericaljps\jpscontext;
 use qtype_numericaljps\local\jps_context_service;
@@ -31,14 +31,15 @@ global $CFG;
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\restore_qtype_majpscript_plugin::class)]
 /**
  * Backup and restore coverage for MAJPSCRIPT question contexts.
  *
  * @package    qtype_majpscript
  * @copyright  2026 onwards EDUVALab, University of Valladolid
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-*/
-#[\PHPUnit\Framework\Attributes\CoversClass(\restore_qtype_majpscript_plugin::class)]
+ * @covers \restore_qtype_majpscript_plugin
+ */
 final class restore_test extends advanced_testcase {
     /**
      * A nested JPS context remains attached after a course restore.
@@ -52,9 +53,8 @@ final class restore_test extends advanced_testcase {
         $generator = $this->getDataGenerator();
         $sourcecourse = $generator->create_course();
         $targetcourse = $generator->create_course();
-        $bank = $generator->create_module('qbank', ['course' => $sourcecourse->id]);
         $category = $generator->get_plugin_generator('core_question')->create_question_category([
-            'contextid' => context_module::instance($bank->cmid)->id,
+            'contextid' => context_course::instance($sourcecourse->id)->id,
         ]);
         $form = (object)[
             'category' => $category->id . ',' . $category->contextid,

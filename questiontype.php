@@ -21,6 +21,7 @@
  * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use qtype_numericaljps\local\jps_context_service;
 
 defined('MOODLE_INTERNAL') || die();
@@ -39,9 +40,8 @@ class qtype_majpscript extends qtype_multianswer {
      * Rebuild the Cloze source used by the XML exporter.
      *
      * The database stores the parent question with {#n} placeholders and the
-     * original Cloze blocks in the wrapped questions. Moodle's XML exporter
-     * writes the question text before calling export_to_xml(), so this method
-     * is called by qformat_xml before the common question header is emitted.
+     * original Cloze blocks in the wrapped questions. The plugin exports this
+     * reconstructed source in its own XML node for portable import.
      *
      * @param object $question Question data prepared by qformat_xml.
      * @return string Question text suitable for Moodle XML export.
@@ -63,8 +63,9 @@ class qtype_majpscript extends qtype_multianswer {
     /**
      * Export the JPS context associated with the question.
      *
-     * The Cloze source is exported in the question text. This node carries the
-     * shared JPS context so an XML import can restore the generated variables.
+     * Store the Cloze source separately because standard Moodle XML writes the
+     * parent question text with {#n} placeholders before calling this method.
+     * The extra node lets this plugin restore the original blocks on any core version.
      *
      * @param object $question Question data prepared by qformat_xml.
      * @param qformat_xml $format XML format instance.
@@ -74,7 +75,8 @@ class qtype_majpscript extends qtype_multianswer {
     public function export_to_xml($question, qformat_xml $format, $extra = null) {
         $contextid = (int)($question->options->jpscontextid ?? $question->jpscontextid ?? 0);
         $context = $contextid ? jps_context_service::load($contextid) : null;
-        return "    <jpscontext>" . $format->xml_escape($context ? $context->to_json() : '') .
+        return "    <clozesource>" . $format->xml_escape($this->get_questiontext_for_xml_export($question)) .
+            "</clozesource>\n    <jpscontext>" . $format->xml_escape($context ? $context->to_json() : '') .
             "</jpscontext>\n    <allowanswerexpressions>" .
             (!empty($question->options->allowanswerexpressions) ? '1' : '0') .
             "</allowanswerexpressions>\n";
@@ -93,8 +95,9 @@ class qtype_majpscript extends qtype_multianswer {
         global $USER;
 
         $qo = $format->import_headers($data);
+        $clozesource = (string)$format->getpath($data, ['#', 'clozesource', 0, '#'], '');
         $source = [
-            'text' => $qo->questiontext,
+            'text' => $clozesource !== '' ? $clozesource : $qo->questiontext,
             'format' => $qo->questiontextformat,
             'itemid' => '',
         ];
@@ -405,6 +408,10 @@ class qtype_majpscript extends qtype_multianswer {
     }
     /**
      * Delete any question-type specific data for this question.
+     *
+     * @param int $questionid Question ID.
+     * @param int $contextid Moodle context ID.
+     * @return void
      */
     public function delete_question($questionid, $contextid) {
         global $DB;
@@ -539,7 +546,7 @@ function qtype_majpscript_extract_question($text) {
  * Validate a multianswer JPSCRIPT question.
  * COPIED from qtype_multianswer_validate_question in question/type/multianswer/questiontype.php
  *
- * @param object $question  The multianswer question to validate as returned by qtype_multianswer_extract_question
+ * @param stdClass $question The multianswer question to validate as returned by qtype_multianswer_extract_question.
  * @return array Array of error messages with questions field names as keys.
  */
 function qtype_majpscript_validate_question(stdClass $question): array {

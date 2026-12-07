@@ -50,6 +50,7 @@ class question_attempt_step_with_vars_subquestion_adapter extends \question_atte
     /**
      * Get all the jpscript variables for this subquestion attempt step.
      *
+     * @param string $fieldname Name of the question-type variable.
      * @return string
      */
     public function get_qt_var($fieldname) {

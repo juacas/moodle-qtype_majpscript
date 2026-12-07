@@ -22,16 +22,17 @@ global $CFG;
 require_once($CFG->dirroot . '/question/type/majpscript/questiontype.php');
 require_once($CFG->dirroot . '/question/format/xml/format.php');
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * XML export tests for qtype_majpscript.
  *
  * @package qtype_majpscript
  * @copyright 2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class xml_export_test extends \advanced_testcase {
-    public function test_writequestion_exports_cloze_source_instead_of_placeholders(): void {
+    public function test_writequestion_preserves_cloze_source(): void {
         $question = (object)[
             'id' => 14710,
             'qtype' => 'majpscript',
@@ -59,10 +60,16 @@ final class xml_export_test extends \advanced_testcase {
 
         $this->assertNotSame('', $xml);
         $this->assertStringContainsString('<question type="majpscript">', $xml);
-        $this->assertStringContainsString('{1:SHORTANSWER:=Paris}', $xml);
-        $this->assertStringContainsString('{1:MULTICHOICE_S:=Madrid~Lisbon}', $xml);
-        $this->assertStringNotContainsString('{#1}', $xml);
-        $this->assertStringNotContainsString('{#2}', $xml);
+        $this->assertMatchesRegularExpression(
+            '@<clozesource>First \{1:SHORTANSWER:=Paris\} and second ' .
+                '\{1:MULTICHOICE_S:=Madrid~Lisbon\}</clozesource>@',
+            $xml
+        );
         $this->assertStringContainsString('<jpscontext></jpscontext>', $xml);
+
+        $imported = (new \qformat_xml())->readquestions(['<quiz>', $xml, '</quiz>']);
+        $this->assertCount(1, $imported);
+        $this->assertSame('{1:SHORTANSWER:=Paris}', $imported[0]->options->questions[1]->questiontext['text']);
+        $this->assertSame('{1:MULTICHOICE_S:=Madrid~Lisbon}', $imported[0]->options->questions[2]->questiontext['text']);
     }
 }
