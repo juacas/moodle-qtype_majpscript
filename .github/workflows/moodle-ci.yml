@@ -41,17 +41,20 @@ jobs:
 
     steps:
       - name: Check out MAJPScript
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: plugin
 
       - name: Check out Numerical JPScript dependency
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: juacas/moodle-qtype_numericaljps
           ref: dev
-          path: extra-plugins/question/type/numericaljps
+          path: extra-plugins/numericaljps
           token: ${{ secrets.NUMERICALJPS_READ_TOKEN }}
+
+      - name: Verify Numerical JPScript checkout
+        run: test -f extra-plugins/numericaljps/version.php
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
