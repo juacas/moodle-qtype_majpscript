@@ -26,14 +26,15 @@ require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
 require_once($CFG->dirroot . '/question/type/numericaljps/tests/helper.php');
 require_once($CFG->dirroot . '/question/type/majpscript/question.php');
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Regrading an embedded question after its shared JPScript context changes.
  *
  * @package qtype_majpscript
  * @copyright 2026 Juan Pablo de Castro
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class regrade_context_test extends \qbehaviour_walkthrough_test_base {
     /**
      * Build a wrapped Numerical JPScript question using a shared context.

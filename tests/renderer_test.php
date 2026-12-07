@@ -25,14 +25,15 @@ require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
 require_once($CFG->dirroot . '/question/type/majpscript/question.php');
 require_once($CFG->dirroot . '/question/type/majpscript/questiontype.php');
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Rendering and grading regression tests for embedded Cloze layouts.
  *
  * @package qtype_majpscript
  * @copyright 2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class renderer_test extends \qbehaviour_walkthrough_test_base {
     /** Return Cloze choice types and their expected HTML controls.
      *
@@ -58,6 +59,7 @@ final class renderer_test extends \qbehaviour_walkthrough_test_base {
      *
      * @param string $type Cloze type.
      * @param string $control Expected HTML control.
+     * @dataProvider choice_types_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('choice_types_provider')]
     public function test_choice_layouts_render_and_grade(string $type, string $control): void {
@@ -97,6 +99,7 @@ final class renderer_test extends \qbehaviour_walkthrough_test_base {
      * Core textfields and the JP Script numerical adapter still render and grade.
      *
      * @param string $type Subquestion type.
+     * @dataProvider textfield_types_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('textfield_types_provider')]
     public function test_textfield_types_render_and_grade(string $type): void {

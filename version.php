@@ -21,10 +21,11 @@
  * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_majpscript';
-$plugin->version   = 2026120700;
+$plugin->version   = 2026120701;
 $plugin->requires  = 2024100700;        // 4.5 but effective Moodle minimum comes from numericaljps.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.0.0';

@@ -41,17 +41,29 @@ jobs:
 
     steps:
       - name: Check out MAJPScript
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: plugin
 
       - name: Check out Numerical JPScript dependency
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: juacas/moodle-qtype_numericaljps
           ref: dev
-          path: extra-plugins/question/type/numericaljps
+          path: extra-plugins/numericaljps
           token: ${{ secrets.NUMERICALJPS_READ_TOKEN }}
+
+      - name: Check out Tiny Cloze for Behat integration tests
+        uses: actions/checkout@v5
+        with:
+          repository: srobotta/moodle-tiny_cloze
+          ref: v1.18
+          path: extra-plugins/cloze
+
+      - name: Verify extra plugin checkouts
+        run: |
+          test -f extra-plugins/numericaljps/version.php
+          test -f extra-plugins/cloze/version.php
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -95,7 +107,7 @@ jobs:
 
       - name: Upload Behat failure evidence
         if: ${{ failure() && steps.behat.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: behat-${{ matrix.moodle }}-${{ matrix.database }}
           path: moodledata/behat_dump

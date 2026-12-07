@@ -18,7 +18,7 @@ jobs:
       content: ${{ steps.notes.outputs.content }}
     steps:
       - name: Checkout release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.tag || github.ref_name }}
 
@@ -63,14 +63,25 @@ jobs:
       contents: write
     steps:
       - name: Checkout release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.tag || github.ref_name }}
 
       - name: Package plugin
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-        run: git archive --format=zip --output="${GITHUB_REPOSITORY##*/}.zip" "$RELEASE_TAG"
+        run: |
+          archive="${GITHUB_REPOSITORY##*/}.zip"
+          git archive --format=zip --prefix=majpscript/ --output="$archive" "$RELEASE_TAG"
+          python3 - "$archive" <<'PY'
+          import sys
+          import zipfile
+
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              names = archive.namelist()
+          if 'majpscript/version.php' not in names or any(not name.startswith('majpscript/') for name in names):
+              raise SystemExit('Release ZIP must contain only the majpscript/ directory')
+          PY
 
       - name: Create or update GitHub Release
         env:
