@@ -15,29 +15,33 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy Subsystem implementation for qtype_majpscript.
+ * Privacy provider for MAJPScript's shared JPScript contexts.
  *
  * @package    qtype_majpscript
- * @copyright  2025 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
+ * @copyright  2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace qtype_majpscript\privacy;
 
+use qtype_numericaljps\privacy\jpscript_context_privacy_base;
+
 /**
- * Privacy Subsystem for qtype_majpscript implementing null_provider.
+ * Delegate shared context ownership, export, execution logs and erasure.
  *
- * @copyright  2018 Andrew Nicols <andrew@nicols.co.uk>
+ * MAJPScript has no user preferences of its own. Numerical question preferences
+ * remain exclusively in the Numerical JPScript provider.
+ *
+ * @copyright  2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider extends jpscript_context_privacy_base {
     /**
-     * Get the language string identifier with the component's language
-     * file to explain why this plugin stores no data.
+     * Use MAJPScript's language strings in this component's privacy export.
      *
-     * @return  string
+     * @return string Frankenstyle component name.
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    protected static function privacy_component(): string {
+        return 'qtype_majpscript';
     }
 }

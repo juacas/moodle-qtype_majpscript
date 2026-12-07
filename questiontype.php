@@ -178,7 +178,27 @@ class qtype_majpscript extends qtype_multianswer {
                     is_array($oldwrappedquestions) &&
                         $oldwrappedquestion = array_shift($oldwrappedquestions)
                 ) {
-                    $wrapped->oldid = $oldwrappedquestion->id;
+                    // Wrapped questions inherit the new parent's version number. An old
+                    // wrapped bank entry may already contain that version (for example
+                    // after importing or restoring question versions out of order).
+                    // Reusing it would violate question_versions' unique bank/version
+                    // key, so start a new bank entry for this wrapped question instead.
+                    $parentversions = get_question_version($question->id);
+                    $parentversion = $parentversions[array_key_first($parentversions)]->version;
+                    $oldbankentryid = $DB->get_field(
+                        'question_versions',
+                        'questionbankentryid',
+                        ['questionid' => $oldwrappedquestion->id],
+                        MUST_EXIST
+                    );
+                    if (
+                        !$DB->record_exists(
+                            'question_versions',
+                            ['questionbankentryid' => $oldbankentryid, 'version' => $parentversion]
+                        )
+                    ) {
+                        $wrapped->oldid = $oldwrappedquestion->id;
+                    }
                     if ($oldwrappedquestion->qtype != $wrapped->qtype) {
                         switch ($oldwrappedquestion->qtype) {
                             case 'multichoice':
