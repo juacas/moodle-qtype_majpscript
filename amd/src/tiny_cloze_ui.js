@@ -56,8 +56,7 @@ let _editor = null;
 /**
  * A reference to the currently open form.
  *
- * @param _form
- * @type {Node}
+ * @type {HTMLElement|null}
  * @private
  */
 let _form = null;
@@ -65,8 +64,7 @@ let _form = null;
 /**
  * An array containing the current answers options
  *
- * @param _answerdata
- * @type {Array}
+ * @type {Array<object>}
  * @private
  */
 let _answerdata = [];
@@ -74,7 +72,6 @@ let _answerdata = [];
 /**
  * The sub question type to be edited
  *
- * @param _qtype
  * @type {string|null}
  * @private
  */
@@ -90,8 +87,7 @@ let _selectedOffset = -1;
 /**
  * The maximum marks for the sub question
  *
- * @param _marks
- * @type {Integer}
+ * @type {number}
  * @private
  */
 let _marks = 1;
@@ -112,7 +108,7 @@ let _firstAnswer = null;
  * When selecting a text portion that is used for the first answer field, remember
  * any whitespace before and after the selection.
  * 0 => no whitespace, 1 => whitespace before, 2 => whitespace after, 3 => whitespace before and after.
- * @type {int}
+ * @type {number}
  */
 let _selectedPrefixAndSuffix = 0;
 
