@@ -2,6 +2,9 @@
 
 **Idiomas:** [English](README.md) · Español
 
+**Repositorio:** [moodle-qtype_majpscript](https://github.com/juacas/moodle-qtype_majpscript) ·
+**Incidencias:** [MAJPScript issues](https://github.com/juacas/moodle-qtype_majpscript/issues)
+
 MAJPScript utiliza **JPScript — JavaScript for Problem Scripting**, un lenguaje de scripting similar a JavaScript, interpretado de forma segura en PHP para generar preguntas paramétricas de Moodle.
 
 Tipo de pregunta Moodle que amplía las preguntas de respuestas incrustadas (Cloze) con un contexto JPScript compartido, valores propios de cada intento y gráficos. Numerical JPScript proporciona el runtime JPScript completo, el modelo de contexto, los editores, los renderizadores, los recursos y los servicios de ejecución. MAJPScript depende de Numerical JPScript y conserva únicamente la integración Cloze y las adaptaciones de Tiny Cloze.

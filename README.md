@@ -2,6 +2,9 @@
 
 **Languages:** English · [Español](README.es.md)
 
+**Repository:** [moodle-qtype_majpscript](https://github.com/juacas/moodle-qtype_majpscript) ·
+**Issue tracker:** [MAJPScript issues](https://github.com/juacas/moodle-qtype_majpscript/issues)
+
 MAJPScript uses **JPScript — JavaScript for Problem Scripting**, a JavaScript-like scripting language interpreted securely in PHP for generating parametric Moodle questions.
 
 A Moodle question type that extends standard Multianswer (Cloze) questions with a shared JPScript context, per-attempt values, and plots. Numerical JPScript owns the complete JPScript runtime, context model, editors, plot renderers, assets, and execution services. MAJPScript depends on Numerical JPScript and owns only the Cloze question integration and its Tiny Cloze adaptations.
