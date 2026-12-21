@@ -335,18 +335,17 @@ class qtype_majpscript_textfield_renderer extends qtype_multianswer_subq_rendere
             $options
         );
 
-        $output = html_writer::start_tag('span', ['class' => 'subquestion']);
-
-        $output .= html_writer::tag(
-            'label',
-            $this->get_answer_label(),
-            ['class' => 'subq accesshide', 'for' => $inputattributes['id']]
-        );
-        $output .= html_writer::empty_tag('input', $inputattributes);
-        $output .= $this->get_feedback_image($feedbackimg, $feedbackpopup);
-        $output .= html_writer::end_tag('span');
-
-        return $output;
+        return $this->render_from_template('qtype_majpscript/subquestion_input', [
+            'label' => $this->get_answer_label(),
+            'name' => $inputattributes['name'],
+            'value' => $inputattributes['value'] ?? '',
+            'id' => $inputattributes['id'],
+            'size' => $inputattributes['size'],
+            'inputclass' => $inputattributes['class'],
+            'maxlength' => $inputattributes['maxlength'] ?? null,
+            'readonly' => !empty($inputattributes['readonly']),
+            'feedbackimage' => $this->get_feedback_image($feedbackimg, $feedbackpopup),
+        ]);
     }
 }
 

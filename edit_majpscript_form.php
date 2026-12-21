@@ -38,18 +38,11 @@ class qtype_majpscript_edit_form extends qtype_multianswer_edit_form {
     protected function definition_inner($mform) {
         global $PAGE;
 
-        // Configure the dependency before TinyMCE starts loading its plugins. js_init_code()
-        // runs in the YUI initialisation queue and is too late for an AMD dependency map.
+        // Register the Cloze integration before TinyMCE starts loading its plugins.
         // Keep the integration optional and respect the site's Tiny Cloze configuration.
         $cloze = core_plugin_manager::instance()->get_plugin_info('tiny_cloze');
         if ($cloze && $cloze->is_enabled()) {
-            $PAGE->requires->js_amd_inline("requirejs.config({
-                map: {
-                    'tiny_cloze/plugin': {
-                        'tiny_cloze/commands': 'qtype_majpscript/tiny_cloze_commands'
-                    }
-                }
-            });");
+            $PAGE->requires->js_call_amd('qtype_majpscript/tiny_cloze_bootstrap', 'init');
         }
 
         jps_context_service::add_question_context_selector($this->question, $mform, $this->context);
