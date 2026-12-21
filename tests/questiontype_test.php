@@ -77,7 +77,7 @@ final class questiontype_test extends \advanced_testcase {
         ];
         $qtype = \question_bank::get_qtype('majpscript');
         $first = $qtype->save_question((object)['qtype' => 'majpscript'], clone $form);
-        $firstchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $first->id], MUST_EXIST);
+        $firstchild = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $first->id], MUST_EXIST);
         $firstbank = (int)$DB->get_field(
             'question_versions',
             'questionbankentryid',
@@ -87,7 +87,7 @@ final class questiontype_test extends \advanced_testcase {
 
         // Ordinary edits keep the wrapped bank entry and create the next version.
         $second = $qtype->save_question($first, clone $form);
-        $secondchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $second->id], MUST_EXIST);
+        $secondchild = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $second->id], MUST_EXIST);
         $this->assertSame($firstbank, (int)$DB->get_field(
             'question_versions',
             'questionbankentryid',
@@ -99,7 +99,7 @@ final class questiontype_test extends \advanced_testcase {
         // already exists in the child bank when the parent is edited to version 3.
         $DB->set_field('question_versions', 'version', 3, ['questionid' => $secondchild]);
         $third = $qtype->save_question($second, clone $form);
-        $thirdchild = (int)$DB->get_field('question_majpscript', 'sequence', ['question' => $third->id], MUST_EXIST);
+        $thirdchild = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $third->id], MUST_EXIST);
         $thirdbank = (int)$DB->get_field(
             'question_versions',
             'questionbankentryid',
@@ -135,7 +135,7 @@ final class questiontype_test extends \advanced_testcase {
         ];
         $question = (object)['qtype' => 'majpscript'];
         $saved = \question_bank::get_qtype('majpscript')->save_question($question, $form);
-        $childid = $DB->get_field('question_majpscript', 'sequence', ['question' => $saved->id], MUST_EXIST);
+        $childid = $DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $saved->id], MUST_EXIST);
 
         $this->assertEquals(1, $DB->get_field(
             'qtype_multichoice_options',

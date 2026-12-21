@@ -82,7 +82,7 @@ class restore_qtype_majpscript_plugin extends restore_qtype_numericaljps_plugin 
             $data->jpscontextid = 0;
 
             // Insert record.
-            $newitemid = $DB->insert_record('question_majpscript', $data);
+            $newitemid = $DB->insert_record('qtype_majpscript_options', $data);
 
             // Create mapping for the majpscript record.
             $this->set_mapping('majpscript', $oldid, $newitemid);
@@ -124,7 +124,7 @@ class restore_qtype_majpscript_plugin extends restore_qtype_numericaljps_plugin 
             $this->update_option_jpscontextid(
                 $newquestionid,
                 (int)$contextid,
-                'question_majpscript',
+                'qtype_majpscript_options',
                 'question'
             );
         }
@@ -139,7 +139,7 @@ class restore_qtype_majpscript_plugin extends restore_qtype_numericaljps_plugin 
 
         $records = $DB->get_recordset_sql(
             "SELECT qm.id, qm.sequence
-               FROM {question_majpscript} qm
+               FROM {qtype_majpscript_options} qm
                JOIN {backup_ids_temp} bi ON bi.newitemid = qm.question
               WHERE bi.backupid = ?
                 AND bi.itemname = 'question_created'",
@@ -154,7 +154,7 @@ class restore_qtype_majpscript_plugin extends restore_qtype_numericaljps_plugin 
                     $newids[] = $newid;
                 }
             }
-            $DB->set_field('question_majpscript', 'sequence', implode(',', $newids), ['id' => $record->id]);
+            $DB->set_field('qtype_majpscript_options', 'sequence', implode(',', $newids), ['id' => $record->id]);
         }
         $records->close();
     }

@@ -83,7 +83,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $question = $questiongenerator->create_question('shortanswer', null, [
             'category' => $category->id . ',' . $category->contextid,
         ]);
-        $DB->insert_record('question_majpscript', (object)[
+        $DB->insert_record('qtype_majpscript_options', (object)[
             'question' => $question->id,
             'sequence' => '1',
             'jpscontextid' => $stored->id,
@@ -112,7 +112,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertFalse($DB->record_exists('qtype_numericaljps_context', ['id' => $stored->id]));
         $this->assertFalse($DB->record_exists('qtype_numericaljps_run', ['id' => $runid]));
         $this->assertFalse($DB->record_exists('qtype_numericaljps_context_map', ['contextid' => $stored->id]));
-        $this->assertNull($DB->get_field('question_majpscript', 'jpscontextid', ['question' => $question->id]));
+        $this->assertNull($DB->get_field('qtype_majpscript_options', 'jpscontextid', ['question' => $question->id]));
         $this->assertTrue($DB->record_exists('qtype_numericaljps_context', ['id' => $unrelated->id]));
     }
 

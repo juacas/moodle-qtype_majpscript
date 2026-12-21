@@ -155,7 +155,7 @@ class qtype_majpscript extends qtype_multianswer {
         if (isset($question->oldparent)) {
             if (
                 $oldwrappedids = $DB->get_field(
-                    'question_majpscript',
+                    'qtype_majpscript_options',
                     'sequence',
                     ['question' => $question->oldparent]
                 )
@@ -265,11 +265,11 @@ class qtype_majpscript extends qtype_multianswer {
         $multianswer->jpscontextid = (int)($question->jpscontextid ?? 0);
         $multianswer->allowanswerexpressions = !empty($question->allowanswerexpressions) ? 1 : 0;
         $multianswer->sequence = implode(',', $sequence);
-        if ($oldid = $DB->get_field('question_majpscript', 'id', ['question' => $question->id])) {
+        if ($oldid = $DB->get_field('qtype_majpscript_options', 'id', ['question' => $question->id])) {
             $multianswer->id = $oldid;
-            $DB->update_record('question_majpscript', $multianswer);
+            $DB->update_record('qtype_majpscript_options', $multianswer);
         } else {
-            $DB->insert_record('question_majpscript', $multianswer);
+            $DB->insert_record('qtype_majpscript_options', $multianswer);
         }
         jps_context_service::map_question($question->id, $multianswer->jpscontextid);
 
@@ -287,7 +287,7 @@ class qtype_majpscript extends qtype_multianswer {
         question_type::get_question_options($question);
         // Get relevant data indexed by positionkey from the multianswers table.
         $record = $DB->get_record(
-            'question_majpscript',
+            'qtype_majpscript_options',
             ['question' => $question->id],
             '*',
             MUST_EXIST
@@ -415,7 +415,7 @@ class qtype_majpscript extends qtype_multianswer {
      */
     public function delete_question($questionid, $contextid) {
         global $DB;
-        $DB->delete_records('question_majpscript', ['question' => $questionid]);
+        $DB->delete_records('qtype_majpscript_options', ['question' => $questionid]);
         jps_context_service::unmap_question($questionid);
         question_type::delete_question($questionid, $contextid);
     }

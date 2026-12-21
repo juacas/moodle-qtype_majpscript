@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="question/type/majpscript/db" VERSION="2026102700" COMMENT="majpscript install XML">
+<XMLDB PATH="question/type/majpscript/db" VERSION="2026122100" COMMENT="majpscript install XML">
     <TABLES>
-        <TABLE NAME="question_majpscript" COMMENT="Options for majpscript">
+        <TABLE NAME="qtype_majpscript_options" COMMENT="Options for majpscript">
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
                 <FIELD NAME="question" TYPE="int" LENGTH="10" NOTNULL="true"/>

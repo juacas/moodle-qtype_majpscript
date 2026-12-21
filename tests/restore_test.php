@@ -78,7 +78,7 @@ final class restore_test extends advanced_testcase {
         $context->script = 'x = 1;';
         $context->inputvars = ['x' => 1];
         $storedcontext = jps_context_service::store($context, $USER, $sourcecourse->id);
-        $DB->set_field('question_majpscript', 'jpscontextid', $storedcontext->id, ['question' => $question->id]);
+        $DB->set_field('qtype_majpscript_options', 'jpscontextid', $storedcontext->id, ['question' => $question->id]);
         jps_context_service::map_question($question->id, (int)$storedcontext->id);
 
         $quiz = $generator->get_plugin_generator('mod_quiz')->create_instance([
@@ -118,7 +118,7 @@ final class restore_test extends advanced_testcase {
         $this->assertCount(2, $questions);
         $restoredquestion = end($questions);
         $restoredcontextid = $DB->get_field(
-            'question_majpscript',
+            'qtype_majpscript_options',
             'jpscontextid',
             ['question' => $restoredquestion->id],
             MUST_EXIST
