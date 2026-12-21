@@ -766,7 +766,13 @@ const _setSubquestion = function(e) {
   const errMsg = _form.querySelector('.msg-error');
   const formErrors = _processFormData(true);
   if (formErrors.length > 0) {
-    errMsg.innerHTML = '<ul><li>' + formErrors.join('</li><li>') + '</li></ul>';
+    const list = document.createElement('ul');
+    formErrors.forEach((message) => {
+      const item = document.createElement('li');
+      item.textContent = message;
+      list.appendChild(item);
+    });
+    errMsg.replaceChildren(list);
     errMsg.classList.remove('hidden');
     return;
   } else {
