@@ -143,14 +143,13 @@ class qtype_majpscript extends qtype_multianswer {
         global $DB;
         $result = new stdClass();
 
-        // This function needs to be able to handle the case where the existing set of wrapped
-        // questions does not match the new set of wrapped questions so that some need to be
-        // created, some modified and some deleted.
-        // Unfortunately the code currently simply overwrites existing ones in sequence. This
-        // will make re-marking after a re-ordering of wrapped questions impossible and
-        // will also create difficulties if questiontype specific tables reference the id.
+        // Match wrapped questions by position to retain their bank entries when possible.
+        // Each save creates a new question version; the previous version and its data
+        // must remain available to existing attempts.
 
-        // First we get all the existing wrapped questions.
+        // First we get the previous version's wrapped questions. They remain
+        // attached to that version after this save, even if the new version has
+        // fewer subquestions or changes their types.
         $oldwrappedquestions = [];
         if (isset($question->oldparent)) {
             if (
@@ -202,35 +201,9 @@ class qtype_majpscript extends qtype_multianswer {
                     ) {
                         $wrapped->oldid = $oldwrappedquestion->id;
                     }
-                    if ($oldwrappedquestion->qtype != $wrapped->qtype) {
-                        switch ($oldwrappedquestion->qtype) {
-                            case 'multichoice':
-                                $DB->delete_records(
-                                    'qtype_multichoice_options',
-                                    ['questionid' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            case 'shortanswer':
-                                $DB->delete_records(
-                                    'qtype_shortanswer_options',
-                                    ['questionid' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            case 'numericaljps':
-                                $DB->delete_records(
-                                    'question_numericaljps',
-                                    ['question' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            default:
-                                throw new moodle_exception(
-                                    'qtypenotrecognized',
-                                    'qtype_multianswer',
-                                    '',
-                                    $oldwrappedquestion->qtype
-                                );
-                        }
-                    }
+                    // The old wrapped question remains a separate version, even if its
+                    // type changed. Its type-specific records must stay available for
+                    // attempts and regrading that refer to that version.
                 }
             }
             $wrapped->name = $question->name;
@@ -247,13 +220,6 @@ class qtype_majpscript extends qtype_multianswer {
                 // For some reasons a new question has been created
                 // so delete the old one.
                 question_delete_question($previousid);
-            }
-        }
-
-        // Delete redundant wrapped questions.
-        if (is_array($oldwrappedquestions) && count($oldwrappedquestions)) {
-            foreach ($oldwrappedquestions as $oldwrappedquestion) {
-                question_delete_question($oldwrappedquestion->id);
             }
         }
 

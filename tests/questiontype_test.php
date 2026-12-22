@@ -115,6 +115,82 @@ final class questiontype_test extends \advanced_testcase {
         ));
     }
 
+    /**
+     * Changing a wrapped question's type creates a new version without deleting
+     * the options needed to load and regrade the previous numericaljps version.
+     */
+    public function test_edit_preserves_old_wrapped_type_options(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $category = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question_category();
+        $form = (object)[
+            'category' => $category->id . ',' . $category->contextid,
+            'name' => 'Changing Cloze type',
+            'questiontext' => [
+                'text' => 'Value {1:NUMERICAL:=42:0}',
+                'format' => FORMAT_HTML,
+                'itemid' => 0,
+            ],
+            'defaultmark' => 1,
+            'jpscontextid' => 0,
+        ];
+        $qtype = \question_bank::get_qtype('majpscript');
+        $first = $qtype->save_question((object)['qtype' => 'majpscript'], clone $form);
+        $firstchild = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $first->id], MUST_EXIST);
+        $this->assertTrue($DB->record_exists('qtype_numericaljps_options', ['questionid' => $firstchild]));
+
+        $form->questiontext['text'] = 'Value {1:SHORTANSWER:=forty-two}';
+        $second = $qtype->save_question($first, clone $form);
+        $secondchild = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $second->id], MUST_EXIST);
+
+        $this->assertNotSame($firstchild, $secondchild);
+        $this->assertTrue($DB->record_exists('qtype_numericaljps_options', ['questionid' => $firstchild]));
+        $this->assertTrue($DB->record_exists('qtype_numericaljps_answers', ['question' => $firstchild]));
+        $this->assertSame('numericaljps', \question_bank::load_question($first->id)->subquestions[1]->qtype->name());
+        $this->assertSame('shortanswer', \question_bank::load_question($second->id)->subquestions[1]->qtype->name());
+    }
+
+    /**
+     * Removing a subquestion from a new version must not delete the previous
+     * version's child question or its answers.
+     */
+    public function test_edit_preserves_removed_subquestion_in_old_version(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $category = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question_category();
+        $form = (object)[
+            'category' => $category->id . ',' . $category->contextid,
+            'name' => 'Shorter Cloze',
+            'questiontext' => [
+                'text' => 'Value {1:NUMERICAL:=42:0} and city {1:SHORTANSWER:=Paris}',
+                'format' => FORMAT_HTML,
+                'itemid' => 0,
+            ],
+            'defaultmark' => 2,
+            'jpscontextid' => 0,
+        ];
+        $qtype = \question_bank::get_qtype('majpscript');
+        $first = $qtype->save_question((object)['qtype' => 'majpscript'], clone $form);
+        $firstchildren = explode(',', $DB->get_field(
+            'qtype_majpscript_options',
+            'sequence',
+            ['question' => $first->id],
+            MUST_EXIST
+        ));
+
+        $form->questiontext['text'] = 'Value {1:NUMERICAL:=42:0}';
+        $second = $qtype->save_question($first, clone $form);
+
+        $this->assertTrue($DB->record_exists('question', ['id' => $firstchildren[1]]));
+        $this->assertTrue($DB->record_exists('qtype_shortanswer_options', ['questionid' => $firstchildren[1]]));
+        $this->assertCount(2, \question_bank::load_question($first->id)->subquestions);
+        $this->assertCount(1, \question_bank::load_question($second->id)->subquestions);
+    }
+
     public function test_shuffled_choice_is_saved_and_restored_from_cloze_source(): void {
         global $DB;
 
