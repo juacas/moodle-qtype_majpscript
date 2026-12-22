@@ -65,7 +65,7 @@ final class attempt_initializer_test extends \advanced_testcase {
         ]);
         $sequence = $DB->get_field('question_multianswer', 'sequence', ['question' => $question->id]);
         $DB->set_field('question', 'qtype', 'majpscript', ['id' => $question->id]);
-        $DB->insert_record('question_majpscript', (object)[
+        $DB->insert_record('qtype_majpscript_options', (object)[
             'question' => $question->id,
             'sequence' => $sequence,
             'jpscontextid' => $context->id,

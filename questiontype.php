@@ -143,19 +143,18 @@ class qtype_majpscript extends qtype_multianswer {
         global $DB;
         $result = new stdClass();
 
-        // This function needs to be able to handle the case where the existing set of wrapped
-        // questions does not match the new set of wrapped questions so that some need to be
-        // created, some modified and some deleted.
-        // Unfortunately the code currently simply overwrites existing ones in sequence. This
-        // will make re-marking after a re-ordering of wrapped questions impossible and
-        // will also create difficulties if questiontype specific tables reference the id.
+        // Match wrapped questions by position to retain their bank entries when possible.
+        // Each save creates a new question version; the previous version and its data
+        // must remain available to existing attempts.
 
-        // First we get all the existing wrapped questions.
+        // First we get the previous version's wrapped questions. They remain
+        // attached to that version after this save, even if the new version has
+        // fewer subquestions or changes their types.
         $oldwrappedquestions = [];
         if (isset($question->oldparent)) {
             if (
                 $oldwrappedids = $DB->get_field(
-                    'question_majpscript',
+                    'qtype_majpscript_options',
                     'sequence',
                     ['question' => $question->oldparent]
                 )
@@ -202,35 +201,9 @@ class qtype_majpscript extends qtype_multianswer {
                     ) {
                         $wrapped->oldid = $oldwrappedquestion->id;
                     }
-                    if ($oldwrappedquestion->qtype != $wrapped->qtype) {
-                        switch ($oldwrappedquestion->qtype) {
-                            case 'multichoice':
-                                $DB->delete_records(
-                                    'qtype_multichoice_options',
-                                    ['questionid' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            case 'shortanswer':
-                                $DB->delete_records(
-                                    'qtype_shortanswer_options',
-                                    ['questionid' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            case 'numericaljps':
-                                $DB->delete_records(
-                                    'question_numericaljps',
-                                    ['question' => $oldwrappedquestion->id]
-                                );
-                                break;
-                            default:
-                                throw new moodle_exception(
-                                    'qtypenotrecognized',
-                                    'qtype_multianswer',
-                                    '',
-                                    $oldwrappedquestion->qtype
-                                );
-                        }
-                    }
+                    // The old wrapped question remains a separate version, even if its
+                    // type changed. Its type-specific records must stay available for
+                    // attempts and regrading that refer to that version.
                 }
             }
             $wrapped->name = $question->name;
@@ -250,13 +223,6 @@ class qtype_majpscript extends qtype_multianswer {
             }
         }
 
-        // Delete redundant wrapped questions.
-        if (is_array($oldwrappedquestions) && count($oldwrappedquestions)) {
-            foreach ($oldwrappedquestions as $oldwrappedquestion) {
-                question_delete_question($oldwrappedquestion->id);
-            }
-        }
-
         // Keep a row even when the editor currently contains no subquestion;
         // get_question_options() relies on it. Clearing the selector also
         // removes the old context mapping.
@@ -265,11 +231,11 @@ class qtype_majpscript extends qtype_multianswer {
         $multianswer->jpscontextid = (int)($question->jpscontextid ?? 0);
         $multianswer->allowanswerexpressions = !empty($question->allowanswerexpressions) ? 1 : 0;
         $multianswer->sequence = implode(',', $sequence);
-        if ($oldid = $DB->get_field('question_majpscript', 'id', ['question' => $question->id])) {
+        if ($oldid = $DB->get_field('qtype_majpscript_options', 'id', ['question' => $question->id])) {
             $multianswer->id = $oldid;
-            $DB->update_record('question_majpscript', $multianswer);
+            $DB->update_record('qtype_majpscript_options', $multianswer);
         } else {
-            $DB->insert_record('question_majpscript', $multianswer);
+            $DB->insert_record('qtype_majpscript_options', $multianswer);
         }
         jps_context_service::map_question($question->id, $multianswer->jpscontextid);
 
@@ -287,7 +253,7 @@ class qtype_majpscript extends qtype_multianswer {
         question_type::get_question_options($question);
         // Get relevant data indexed by positionkey from the multianswers table.
         $record = $DB->get_record(
-            'question_majpscript',
+            'qtype_majpscript_options',
             ['question' => $question->id],
             '*',
             MUST_EXIST
@@ -363,6 +329,11 @@ class qtype_majpscript extends qtype_multianswer {
         foreach ($questiondata->options->questions as $subq) {
             $subq->jpscontextid = $jpscontextid;
             $subq->allowanswerexpressions = $allowanswerexpressions;
+            if ($subq->qtype === 'numericaljps') {
+                // The wrapped question reads this setting from its options when instantiated.
+                // The parent setting controls all its numerical answer fields.
+                $subq->options->allowanswerexpressions = (int)$allowanswerexpressions;
+            }
 
             if ($subq->qtype !== 'multichoice' || empty($subq->questiontext)) {
                 continue;
@@ -415,7 +386,7 @@ class qtype_majpscript extends qtype_multianswer {
      */
     public function delete_question($questionid, $contextid) {
         global $DB;
-        $DB->delete_records('question_majpscript', ['question' => $questionid]);
+        $DB->delete_records('qtype_majpscript_options', ['question' => $questionid]);
         jps_context_service::unmap_question($questionid);
         question_type::delete_question($questionid, $contextid);
     }

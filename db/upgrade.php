@@ -54,5 +54,15 @@ function xmldb_qtype_majpscript_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026102700, 'qtype', 'majpscript');
     }
 
+    if ($oldversion < 2026122100) {
+        $dbman = $DB->get_manager();
+        $oldtable = new xmldb_table('question_majpscript');
+        $newtable = new xmldb_table('qtype_majpscript_options');
+        if ($dbman->table_exists($oldtable) && !$dbman->table_exists($newtable)) {
+            $dbman->rename_table($oldtable, 'qtype_majpscript_options');
+        }
+        upgrade_plugin_savepoint(true, 2026122100, 'qtype', 'majpscript');
+    }
+
     return true;
 }

@@ -2,6 +2,9 @@
 
 **Idiomas:** [English](README.md) · Español
 
+**Repositorio:** [moodle-qtype_majpscript](https://github.com/juacas/moodle-qtype_majpscript) ·
+**Incidencias:** [MAJPScript issues](https://github.com/juacas/moodle-qtype_majpscript/issues)
+
 MAJPScript utiliza **JPScript — JavaScript for Problem Scripting**, un lenguaje de scripting similar a JavaScript, interpretado de forma segura en PHP para generar preguntas paramétricas de Moodle.
 
 Tipo de pregunta Moodle que amplía las preguntas de respuestas incrustadas (Cloze) con un contexto JPScript compartido, valores propios de cada intento y gráficos. Numerical JPScript proporciona el runtime JPScript completo, el modelo de contexto, los editores, los renderizadores, los recursos y los servicios de ejecución. MAJPScript depende de Numerical JPScript y conserva únicamente la integración Cloze y las adaptaciones de Tiny Cloze.
@@ -96,7 +99,7 @@ vendor/bin/phpunit -c public/question/type/majpscript/phpunit.xml
 
 ## Integración con TinyMCE Cloze
 
-Cuando el plugin `tiny_cloze` está instalado y activado, el formulario majpscript hace que la dependencia `tiny_cloze/commands` de `tiny_cloze/plugin` apunte a `qtype_majpscript/tiny_cloze_commands`. El mapeo se registra de forma síncrona con `js_amd_inline()` antes de la inicialización asíncrona del editor. Moodle sigue cargando y configurando el plugin Tiny original, incluidos permisos, barra, traducciones, iconos y estilos. No se instala otro plugin Tiny. Si Tiny Cloze no está disponible o está desactivado, no se añade ese mapeo.
+Cuando el plugin `tiny_cloze` está instalado y activado, el formulario majpscript hace que la dependencia `tiny_cloze/commands` de `tiny_cloze/plugin` apunte a `qtype_majpscript/tiny_cloze_commands`. El formulario registra el módulo AMD `qtype_majpscript/tiny_cloze_bootstrap` con `js_call_amd()` antes de inicializar el editor. Moodle sigue cargando y configurando el plugin Tiny original, incluidos permisos, barra, traducciones, iconos y estilos. No se instala otro plugin Tiny. Si Tiny Cloze no está disponible o está desactivado, no se añade ese mapeo.
 
 Los comandos adaptados admiten `body#page-question-type-majpscript` y mantienen el botón limitado al editor del enunciado. El diálogo acepta respuestas numéricas y tolerancias con un único marcador como `[resultado]`, `[tolerancia_1]`, `[param.m]` o `[param.tolerancias.0]`. Los atributos de objetos y los índices de arrays se separan con puntos. Cada segmento de la ruta admite letras ASCII, dígitos y guiones bajos, de acuerdo con `qtype_numericaljps_answer_processor`. Siguen vigentes la validación de números literales, las calificaciones, la retroalimentación y los escapes. Por ejemplo:
 

@@ -2,6 +2,9 @@
 
 **Languages:** English · [Español](README.es.md)
 
+**Repository:** [moodle-qtype_majpscript](https://github.com/juacas/moodle-qtype_majpscript) ·
+**Issue tracker:** [MAJPScript issues](https://github.com/juacas/moodle-qtype_majpscript/issues)
+
 MAJPScript uses **JPScript — JavaScript for Problem Scripting**, a JavaScript-like scripting language interpreted securely in PHP for generating parametric Moodle questions.
 
 A Moodle question type that extends standard Multianswer (Cloze) questions with a shared JPScript context, per-attempt values, and plots. Numerical JPScript owns the complete JPScript runtime, context model, editors, plot renderers, assets, and execution services. MAJPScript depends on Numerical JPScript and owns only the Cloze question integration and its Tiny Cloze adaptations.
@@ -111,8 +114,8 @@ vendor/bin/phpunit -c public/question/type/majpscript/phpunit.xml
 
 When the installed `tiny_cloze` plugin is enabled, the majpscript editing form
 maps its `tiny_cloze/plugin` dependency on `tiny_cloze/commands` to
-`qtype_majpscript/tiny_cloze_commands`. The mapping is registered synchronously
-with `js_amd_inline()`, before the editor's asynchronous initialisation.
+`qtype_majpscript/tiny_cloze_commands`. The form registers the `qtype_majpscript/tiny_cloze_bootstrap` AMD module
+with `js_call_amd()` before the editor initialises.
 Moodle continues to load and configure the existing Tiny plugin, including its
 permissions, toolbar, translations, icons and styles. No extra Tiny plugin is
 installed. If Tiny Cloze is absent or disabled, no mapping is added.

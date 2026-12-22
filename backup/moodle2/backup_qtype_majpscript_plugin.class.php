@@ -61,7 +61,7 @@ class backup_qtype_majpscript_plugin extends \backup_qtype_plugin {
         $pluginwrapper->add_child($majpscript);
         // Set source to populate the data.
         $majpscript->set_source_table(
-            'question_majpscript',
+            'qtype_majpscript_options',
             ['question' => backup::VAR_PARENTID]
         );
         \backup_qtype_numericaljps_plugin::add_jpscontext_element($majpscript);
