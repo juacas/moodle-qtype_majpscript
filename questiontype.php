@@ -329,6 +329,11 @@ class qtype_majpscript extends qtype_multianswer {
         foreach ($questiondata->options->questions as $subq) {
             $subq->jpscontextid = $jpscontextid;
             $subq->allowanswerexpressions = $allowanswerexpressions;
+            if ($subq->qtype === 'numericaljps') {
+                // The wrapped question reads this setting from its options when instantiated.
+                // The parent setting controls all its numerical answer fields.
+                $subq->options->allowanswerexpressions = (int)$allowanswerexpressions;
+            }
 
             if ($subq->qtype !== 'multichoice' || empty($subq->questiontext)) {
                 continue;

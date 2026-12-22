@@ -34,6 +34,48 @@ require_once($CFG->dirroot . '/question/type/majpscript/questiontype.php');
  */
 final class questiontype_test extends \advanced_testcase {
     /**
+     * The parent expression setting must reach numerical Cloze fields after a database load.
+     * Wrapped numerical questions have their own options row, which may have this flag unset.
+     */
+    public function test_parent_answer_expression_setting_reaches_loaded_numerical_fields(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $category = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question_category();
+        $form = (object)[
+            'category' => $category->id . ',' . $category->contextid,
+            'name' => 'Numerical expression in Cloze',
+            'questiontext' => [
+                'text' => 'Calculate {1:NUMERICAL:=27500:0}',
+                'format' => FORMAT_HTML,
+                'itemid' => 0,
+            ],
+            'defaultmark' => 1,
+            'jpscontextid' => 0,
+            'allowanswerexpressions' => 1,
+        ];
+        $saved = \question_bank::get_qtype('majpscript')->save_question(
+            (object)['qtype' => 'majpscript'],
+            $form
+        );
+        $childid = (int)$DB->get_field('qtype_majpscript_options', 'sequence', ['question' => $saved->id], MUST_EXIST);
+        $this->assertEquals(0, $DB->get_field(
+            'qtype_numericaljps_options',
+            'allowanswerexpressions',
+            ['questionid' => $childid],
+            MUST_EXIST
+        ));
+
+        $loaded = \question_bank::load_question($saved->id);
+        $this->assertTrue($loaded->allowanswerexpressions);
+        $this->assertTrue($loaded->subquestions[1]->allowanswerexpressions);
+        $this->assertSame('', $loaded->subquestions[1]->get_validation_error(['answer' => '=55000/2']));
+        $this->assertSame('', $loaded->get_validation_error(['sub1_answer' => '=55000/2']));
+        $this->assertEquals(27500, $loaded->subquestions[1]->process_response_value('=55000/2')[0]);
+    }
+
+    /**
      * MAJPScript's shared renderer must give text subquestions a plain vector
      * answer while retaining the formatted table in visible question text.
      */
