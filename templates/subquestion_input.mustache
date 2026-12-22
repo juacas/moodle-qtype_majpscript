@@ -17,6 +17,32 @@
 {{!
     @template qtype_majpscript/subquestion_input
 
+    Text field for one embedded MAJPScript answer.
+
+    Context variables required for this template:
+    * label - Accessible label for the answer field.
+    * name - Form field name.
+    * value - Current student response.
+    * id - Form field ID, also used by the label.
+    * size - Input width in characters.
+    * inputclass - CSS classes for the input.
+    * maxlength - Optional character limit for expressions.
+    * readonly - Whether the field is read-only.
+    * feedbackimage - Rendered correctness feedback.
+
+    Example context (json):
+    {
+        "label": "Answer 1",
+        "name": "q1_sub1_answer",
+        "value": "27500",
+        "id": "q1_sub1_answer",
+        "size": 12,
+        "inputclass": "form-control d-inline mb-1",
+        "maxlength": 250,
+        "readonly": false,
+        "feedbackimage": ""
+    }
+
     @copyright 2026 Juan Pablo de Castro <juan.pablo.de.castro@gmail.com>
     @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 }}
